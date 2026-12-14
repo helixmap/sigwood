@@ -8,6 +8,9 @@ All notable changes to sigwood are recorded here. The format follows
 
 ### Added
 
+- A `compose.yaml` for one-shot Docker Compose runs, with read-only log input,
+  writable report output, and optional host path and UID/GID overrides. The README
+  covers setup and Linux permissions, including Docker user-namespace remapping.
 - A `Dockerfile` and README instructions for running sigwood in a container. The image
   runs as a non-root user, reads logs from a read-only `/data` mount, and writes
   reports and graphs to a mounted `/reports` directory.

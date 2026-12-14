@@ -134,6 +134,11 @@ sigwood installs no daemon, service, or scheduled job. Its user data remains und
 `~/.sigwood/` until you choose to remove it, so save reports or exports before deleting that
 directory.
 
+For container installation, see the README's [Docker](../README.md#docker) and
+[Docker Compose](../README.md#docker-compose) instructions. Compose uses the same
+image for one-shot commands, with host logs mounted read-only and a separate
+writable report directory.
+
 ## Sources and discovery
 
 After this chapter you can tell sigwood exactly which data to read, predict what an

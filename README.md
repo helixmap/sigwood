@@ -207,6 +207,69 @@ When bind-mounting a writable output directory on Linux (such as `-v "$(pwd)/rep
     sigwood:latest graph /data -o=/reports/
   ```
 
+#### Docker Compose
+
+The repository includes a [compose.yaml](compose.yaml) for one-shot runs with
+Docker Compose v2. From the repository root, choose an existing log directory,
+create the output directory, and build the same image used above:
+
+```bash
+export SIGWOOD_LOG_DIR=/path/to/logs
+mkdir -p reports
+docker compose build
+
+docker compose run --rm sigwood --help
+docker compose run --rm sigwood hunt /data
+docker compose run --rm sigwood beacon /data/conn.log
+docker compose run --rm sigwood graph /data/conn.log -o=/reports/graph.html
+```
+
+Use paths under `/data` in sigwood commands and `/reports` for saved output.
+Each command runs once and exits; `--rm` removes its container. Use
+`docker compose run` for these jobs. There is no scheduler or continuously running
+service. Rebuild with `docker compose build` after updating the source checkout.
+The image's PDF limitation described above also applies to Compose.
+
+These optional variables can be exported in the shell or set in a local `.env`
+file beside `compose.yaml`:
+
+| Variable | Default | Purpose |
+|----------|---------|---------|
+| `SIGWOOD_LOG_DIR` | `./logs` | Host directory mounted read-only at `/data` |
+| `SIGWOOD_REPORT_DIR` | `./reports` | Host directory mounted writable at `/reports` |
+| `SIGWOOD_UID` | `1000` | Container user ID |
+| `SIGWOOD_GID` | `1000` | Container group ID |
+
+Both host directories must already exist; Compose refuses a missing directory.
+Relative host paths resolve from the directory containing `compose.yaml`.
+The default local `logs/` and `reports/` directories are ignored by Git.
+Logs must be readable by the container user and the report directory must be
+writable by that user.
+
+On Linux with ordinary rootful Docker, select your host identity if it differs
+from `1000:1000`, and create the report directory as that user:
+
+```bash
+export SIGWOOD_UID="$(id -u)" SIGWOOD_GID="$(id -g)"
+mkdir -p reports
+docker compose run --rm sigwood graph /data/conn.log -o=/reports/graph.html
+```
+
+Compose sets `HOME=/tmp` so an overridden user has a writable home. Its home and
+cache are temporary; this setup does not persist configuration or allowlists
+between runs. To use your own config, place it in the mounted input directory
+and pass `--config=/data/config.toml`; paths in that config must name container
+paths.
+
+With Docker user-namespace remapping, container IDs map to different host IDs.
+The host report directory needs write access for those mapped IDs; setting
+`SIGWOOD_UID` and `SIGWOOD_GID` to your host IDs alone does not provide it. Have
+the host administrator arrange access to the selected directories using the
+daemon's actual UID/GID mappings. See Docker's
+[user-namespace permissions guidance](https://docs.docker.com/engine/security/userns-remap/).
+Rootless Docker has its own ID mappings and also needs permissions appropriate
+to that setup.
+
 ## What it hunts
 
 | Detector  | Surfaces                                            | Method                       | Source                         |

@@ -1,0 +1,19 @@
+services:
+  sigwood:
+    build: .
+    image: sigwood:latest
+    user: "${SIGWOOD_UID:-1000}:${SIGWOOD_GID:-1000}"
+    environment:
+      HOME: /tmp
+    volumes:
+      - type: bind
+        source: ${SIGWOOD_LOG_DIR:-./logs}
+        target: /data
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${SIGWOOD_REPORT_DIR:-./reports}
+        target: /reports
+        bind:
+          create_host_path: false

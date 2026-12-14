@@ -11,6 +11,9 @@ build/
 
 # Runtime clutter
 exports/
+/.env
+/logs/
+/reports/
 scratch/
 *.log
 # Two synthetic Zeek fixtures, named path by path. They must keep the .log suffix

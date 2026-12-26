@@ -41,6 +41,21 @@ box, over logs at rest, and your logs never have to leave your machine.
   <a href="https://github.com/helixmap/sigwood/blob/main/SECURITY.md">Security</a>
 </p>
 
+## Custom detector (this fork)
+
+This fork adds `sequential` — a detector that flags scans whose destination
+ports are visited in near-sequential order (1,2,3,4...), the fingerprint of
+an automated sequential scanner like `netrecon`.
+
+- File: `sigwood/detectors/sequential.py`
+- Config: `min_ports` (default 10), `max_gap` (default 2), `sequential_ratio` (default 0.8)
+- Tested against: [rogonzo/purple-writeups #005](https://github.com/rogonzo/purple-writeups/tree/main/writeups/005-slow-scan-vs-sigwood)
+
+The built-in `scan` detector catches the *shape* of a scan (vertical, no
+normal close). This one catches the *ordering* — a scanner that walks ports
+in order, which shape-based detection alone doesn't distinguish from a
+randomized scan.
+
 ## Quick start
 
 ```bash
